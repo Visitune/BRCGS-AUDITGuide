@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BRCGS F906 Issue 9 - Audit Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --green: #78be20;
+            --green-light: #a8d660;
+            --dark: #1a252f;
+            --blue: #0077b3;
+            --orange: #f39c12;
+            --red: #e74c3c;
+            --purple: #8e44ad;
+            --bg: #f0f2f5;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body { max-width: 100vw; overflow-x: hidden; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); color: #333; font-size: 15px; }
+
+        /* HEADER */
+        .header { background: var(--dark); padding: 12px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 38px; height: 38px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; font-weight: 700; }
+        .logo-text h1 { font-size: 1rem; color: white; font-weight: 700; line-height: 1.2; }
+        .logo-text small { font-size: 0.65rem; color: #aaa; }
+        .lang-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 7px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+        .lang-btn:hover { background: var(--green); }
+
+        /* SEARCH */
+        .search-wrap { position: relative; }
+        .search-wrap input { width: 100%; padding: 10px 16px 10px 40px; border: none; border-radius: 8px; font-size: 0.9rem; font-family: inherit; background: rgba(255,255,255,0.95); }
+        .search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #888; }
+
+        /* TIMELINE */
+        .timeline-bar { display: flex; overflow-x: auto; background: white; border-bottom: 2px solid #e4e8ec; padding: 12px 10px; gap: 5px; scrollbar-width: none; }
+        .timeline-bar::-webkit-scrollbar { display: none; }
+        .tl-step { display: flex; flex-direction: column; align-items: center; min-width: 68px; cursor: pointer; padding: 4px; border-radius: 8px; transition: background 0.2s; }
+        .tl-step:hover { background: #f0f2f5; }
+        .tl-icon { width: 42px; height: 42px; border-radius: 50%; background: #e4e8ec; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #888; transition: all 0.3s; }
+        .tl-label { font-size: 0.6rem; text-align: center; margin-top: 5px; color: #666; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .tl-step.active .tl-icon { background: var(--orange); color: white; animation: pulse 2s infinite; }
+        .tl-step.active .tl-label { color: var(--orange); font-weight: 700; }
+        .tl-step.done .tl-icon { background: var(--green); color: white; }
+        .tl-step.done .tl-label { color: var(--green); }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(243,156,18,0.4); } 50% { box-shadow: 0 0 0 8px rgba(243,156,18,0); } }
+
+        /* CONTENT */
+        .content-area { padding: 14px; padding-bottom: 80px; overflow-y: auto; }
+
+        /* STEP HEADER */
+        .step-hdr { background: linear-gradient(135deg, var(--green), var(--green-light)); padding: 18px; border-radius: 12px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; }
+        .step-hdr-icon { width: 48px; height: 48px; background: rgba(255,255,255,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: white; flex-shrink: 0; }
+        .step-hdr h2 { color: white; font-size: 1.2rem; font-weight: 700; }
+        .step-hdr small { color: rgba(255,255,255,0.8); font-size: 0.7rem; }
+
+        /* SUB-NAV */
+        .sub-nav { display: flex !important; gap: 8px; margin-bottom: 14px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; scrollbar-width: none; white-space: nowrap; -webkit-overflow-scrolling: touch; visibility: visible; }
+        .sub-nav::-webkit-scrollbar { display: none; }
+        .sub-nav[style*="display: none"] { display: flex !important; }
+        .sn-btn { white-space: nowrap; padding: 9px 16px; background: white; border: none; border-radius: 20px; font-size: 0.8rem; cursor: pointer; font-family: inherit; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.1); color: #555; flex-shrink: 0; }
+        .sn-btn.active { background: var(--blue); color: white; }
+
+        /* CARDS */
+        .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+        .card.blue { border-left: 4px solid var(--blue); }
+        .card.green { border-left: 4px solid var(--green); background: linear-gradient(135deg, #f0fce8, white); }
+        .card.orange { border-left: 4px solid var(--orange); background: linear-gradient(135deg, #fff8e1, white); }
+        .card.red { border-left: 4px solid var(--red); background: linear-gradient(135deg, #fff0ee, white); }
+        .card.purple { border-left: 4px solid var(--purple); }
+        .card-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+        /* ATTENTION */
+        .attention { background: linear-gradient(135deg, #fff8e1, #ffecb3); border: 2px solid var(--orange); border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; }
+        .att-icon { font-size: 22px; flex-shrink: 0; }
+        .att-title { font-weight: 700; color: #e65100; font-size: 0.9rem; margin-bottom: 4px; }
+        .att-body { font-size: 0.82rem; line-height: 1.5; }
+
+        /* CHECKLIST */
+        .checklist { background: white; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+        .cl-title { font-weight: 700; font-size: 0.85rem; margin-bottom: 10px; color: var(--dark); display: flex; align-items: center; gap: 8px; }
+        .cl-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
+        .cl-row:last-child { border-bottom: none; }
+        .cl-row input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--green); margin-top: 1px; }
+        .cl-row label { font-size: 0.82rem; line-height: 1.5; cursor: pointer; flex: 1; }
+        .cl-row.done label { text-decoration: line-through; color: #aaa; }
+
+        /* EXAMPLE */
+        .example { background: #fff8e1; border: 2px solid #ffc107; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+        .ex-title { font-weight: 700; color: #e65100; font-size: 0.85rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .example ul, .example ol { margin-left: 18px; font-size: 0.82rem; line-height: 1.8; }
+
+        /* REFERENCE */
+        .ref { background: #f5f0ff; border-left: 4px solid var(--purple); padding: 12px; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+        .ref-title { font-weight: 700; font-size: 0.8rem; color: var(--purple); margin-bottom: 6px; }
+        .ref-body { font-size: 0.8rem; line-height: 1.5; color: #555; }
+
+        /* TOOLTIP */
+        .tip { display: inline-flex; align-items: center; gap: 3px; background: #ede7f6; border: 1px solid var(--purple); color: #5a3d7a; padding: 1px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; cursor: help; position: relative; vertical-align: middle; max-width: 100%; }
+        .tip:hover { background: var(--purple); color: white; }
+        .tip-text { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 10px 14px; border-radius: 8px; font-size: 0.72rem; width: 260px; opacity: 0; visibility: hidden; transition: 0.25s; z-index: 200; box-shadow: 0 4px 15px rgba(0,0,0,0.3); line-height: 1.4; font-weight: 400; max-width: 90vw; }
+        .tip-text::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top-color: var(--dark); }
+        .tip:hover .tip-text { opacity: 1; visibility: visible; }
+
+        /* GRID */
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+        .gc { background: white; border-radius: 10px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .gc .gi { width: 38px; height: 38px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; color: white; font-size: 16px; }
+        .gc h4 { font-size: 0.78rem; margin-bottom: 3px; }
+        .gc p { font-size: 0.68rem; color: #888; }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 480px) {
+            .header { padding: 10px 12px; }
+            .logo-icon { width: 32px; height: 32px; font-size: 16px; }
+            .logo-text h1 { font-size: 0.85rem; }
+            .logo-text small { font-size: 0.55rem; }
+            .lang-btn { padding: 5px 10px; font-size: 0.7rem; }
+            .search-wrap input { padding: 8px 12px 8px 35px; font-size: 0.8rem; }
+            .timeline-bar { padding: 10px 8px; gap: 3px; }
+            .tl-step { min-width: 55px; padding: 3px; }
+            .tl-icon { width: 36px; height: 36px; font-size: 14px; }
+            .tl-label { font-size: 0.5rem; }
+            .content-area { padding: 10px; padding-bottom: 70px; }
+            .step-hdr { padding: 14px; gap: 10px; }
+            .step-hdr-icon { width: 40px; height: 40px; font-size: 18px; }
+            .step-hdr h2 { font-size: 1rem; }
+            .sub-nav { margin-bottom: 10px; overflow-x: visible; overflow-y: visible; padding: 6px 4px; flex-wrap: wrap; justify-content: flex-start; gap: 6px; visibility: visible !important; display: flex !important; min-height: auto; }
+            .sn-btn { padding: 8px 14px; font-size: 0.7rem; flex-shrink: 0; display: inline-block !important; }
+            .card { padding: 12px; margin-bottom: 10px; }
+            .card-title { font-size: 0.8rem; }
+            p, ul, ol, .cl-row label, .att-body, .ref-body, .example ul, .example ol { font-size: 0.75rem; }
+            .grid2, .grid3 { grid-template-columns: 1fr; gap: 8px; }
+            .gc { padding: 12px; }
+            .gc .gi { width: 32px; height: 32px; font-size: 14px; }
+            .gc h4 { font-size: 0.75rem; }
+            .gc p { font-size: 0.65rem; }
+            .attention { padding: 10px; margin-bottom: 10px; }
+            .att-icon { font-size: 18px; }
+            .att-title { font-size: 0.8rem; }
+            .example { padding: 10px; margin-bottom: 10px; }
+            .ex-title { font-size: 0.75rem; }
+            .ref { padding: 10px; margin-bottom: 10px; }
+            .ref-title { font-size: 0.7rem; }
+            .ref-body { font-size: 0.7rem; }
+            .checklist { padding: 10px; margin-bottom: 10px; }
+            .cl-title { font-size: 0.75rem; }
+            .cl-row { padding: 7px 0; gap: 8px; }
+            .cl-row input[type="checkbox"] { width: 18px; height: 18px; }
+            .cl-row label { font-size: 0.72rem; }
+            .nav-btns { margin-top: 15px; padding-top: 12px; }
+            .nb { padding: 12px; font-size: 0.85rem; }
+            .bottom-nav { padding: 6px 3px 8px; }
+            .bn-item { min-width: 45px; font-size: 0.5rem; }
+            .bn-item i { font-size: 16px; }
+            .sec-title { font-size: 0.85rem; margin: 12px 0 8px; }
+            .nc-bar { margin-bottom: 10px; }
+            .nc-badge { padding: 5px 10px; font-size: 0.7rem; }
+            .sr { padding: 10px; margin-bottom: 8px; }
+            .sr h4 { font-size: 0.8rem; }
+            .sr p { font-size: 0.7rem; }
+            .tip { font-size: 0.6rem; padding: 1px 5px; }
+            .tip-text { width: 180px; padding: 8px 10px; font-size: 0.65rem; left: auto; right: 0; transform: none; }
+            .tip-text::after { left: 85%; }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .grid2 { grid-template-columns: 1fr 1fr; }
+            .grid3 { grid-template-columns: 1fr 1fr; }
+            .tl-step { min-width: 60px; }
+            .tl-icon { width: 38px; height: 38px; }
+            .content-area { padding: 12px; }
+        }
+
+        /* NAV BUTTONS */
+        .nav-btns { display: flex; gap: 10px; margin-top: 20px; padding-top: 15px; border-top: 2px solid #eee; }
+        .nb { flex: 1; padding: 14px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; font-family: inherit; }
+        .nb.prev { background: #e4e8ec; color: #555; }
+        .nb.next { background: var(--green); color: white; }
+        .nb:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 8px 5px 10px; box-shadow: 0 -4px 15px rgba(0,0,0,0.1); z-index: 100; }
+        .bn-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #999; font-size: 0.6rem; cursor: pointer; min-width: 55px; padding: 4px; border-radius: 8px; transition: all 0.2s; }
+        .bn-item.active { color: var(--green); }
+        .bn-item i { font-size: 18px; }
+
+        /* NC BADGES */
+        .nc-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .nc-badge { padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .nc-badge.minor { background: #fff3e0; color: var(--orange); }
+        .nc-badge.major { background: #ffebee; color: var(--red); }
+        .nc-badge.critical { background: #f8d7da; color: #721c24; }
+
+        /* SEARCH RESULTS */
+        .sr { background: white; border-radius: 10px; padding: 14px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-left: 4px solid var(--blue); }
+        .sr h4 { color: var(--blue); margin-bottom: 4px; font-size: 0.9rem; }
+        .sr p { font-size: 0.78rem; color: #666; }
+
+        /* SECTION TITLE */
+        .sec-title { font-size: 0.95rem; font-weight: 700; color: var(--dark); margin: 16px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--green); display: flex; align-items: center; gap: 8px; }
+        .sec-title i { color: var(--blue); }
+
+        p { font-size: 0.82rem; line-height: 1.6; margin-bottom: 8px; }
+        ul, ol { margin-left: 18px; font-size: 0.82rem; line-height: 1.8; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-row">
+        <div class="logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1>BRCGS F906 Issue 9</h1>
+                <small>Auditing Techniques - Super Pense-Bête</small>
+            </div>
+        </div>
+        <button class="lang-btn" onclick="toggleLang()"><i class="fas fa-globe"></i> <span id="langLabel">EN</span></button>
+    </div>
+    <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Rechercher: NC, CCP, HACCP, traçabilité..." oninput="doSearch()">
+    </div>
+</header>
+
+<div class="timeline-bar" id="timeline"></div>
+<div class="content-area" id="content"></div>
+
+<div class="bottom-nav" id="bottomNav">
+    <div class="bn-item" onclick="goTo('preparation')"><i class="fas fa-clipboard-check"></i>Préparer</div>
+    <div class="bn-item" onclick="goTo('opening')"><i class="fas fa-door-open"></i>Ouverture</div>
+    <div class="bn-item" onclick="goTo('production')"><i class="fas fa-industry"></i>Production</div>
+    <div class="bn-item" onclick="goTo('closing')"><i class="fas fa-flag-checkered"></i>Clôture</div>
+    <div class="bn-item" onclick="goTo('report')"><i class="fas fa-file-alt"></i>Suivi</div>
+</div>
+
+<script>
+// ============================================================
+// BRCGS F906 ISSUE 9 - COMPLETE DATA (FR + EN)
+// Source: F906 Auditing Techniques v2 22/07/2025
+// ============================================================
+
+const DATA = {
+    preparation: {
+        icon: 'fa-clipboard-check',
+        title: { fr: 'Préparation de l\'Audit', en: 'Audit Preparation' },
+        subtitle: { fr: 'F906 §2.1 - Avant l\'audit', en: 'F906 §2.1 - Before the audit' },
+        content: {
+            fr: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('p-overview')">Vue d'ensemble</button>
+  <button class="sn-btn" onclick="showSub('p-docs')">Documents requis</button>
+  <button class="sn-btn" onclick="showSub('p-haccp')">HACCP</button>
+  <button class="sn-btn" onclick="showSub('p-scope')">Scope</button>
+  <button class="sn-btn" onclick="showSub('p-time')">Durée</button>
+</div>
+
+<div id="sub-p-overview">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Principe Fondamental - F906 §1</div>
+    <p>Les audits BRCGS sont des <strong>audits de processus</strong>, pas des exercices de checklist ("tick-box"). L'accent doit être mis sur l'audit des systèmes plutôt que sur la simple lecture de documents.</p>
+    <p>Exemple: l'hygiène peut être auditée en lisant les procédures, MAIS AUSSI en interrogeant le personnel, en observant les pratiques et en inspectant les équipements nettoyés.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">🔄</div>
+    <div>
+      <div class="att-title">Boucle de l'Auditeur (Figure 1 - F906)</div>
+      <div class="att-body">
+        <strong>1. RECEVOIR</strong> - Obtenir les informations pertinentes du site. Comprendre l'activité en interrogeant le personnel.<br>
+        <strong>2. VÉRIFIER</strong> - Vérifier ce qui se passe en pratique. La procédure reflète-t-elle les méthodes de travail? Les contrôles sont-ils appliqués systématiquement?<br>
+        <strong>3. CHALLENGER</strong> - S'assurer que le processus est efficace. Les bons risques sont-ils gérés? Le site peut-il justifier son raisonnement avec des preuves?
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check-square"></i> Minimum requis - F906 §2.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Comprendre le scope: opérations clés, produits, processus, services, sites additionnels et dangers associés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Identifier les NC du rapport précédent: vérifier l'efficacité des actions correctives, cause racine et actions préventives</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Identifier les exemples spécifiques à référencer: rappels précédents, incidents</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Développer un planning incluant toutes les exigences du Standard + modules additionnels demandés</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Important</div>
+    <p>Le temps de préparation de l'auditeur est <strong>supplémentaire</strong> à la durée de l'audit. Il n'est pas inclus dans le calcul de durée.</p>
+  </div>
+</div>
+
+<div id="sub-p-docs" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-folder-open"></i> Documents à Fournir par l'Entreprise - F906 §2.1.2</div>
+    <p>L'entreprise doit fournir ces informations à l'organisme de certification AVANT l'audit.</p>
+  </div>
+  <div class="grid2">
+    <div class="gc"><div class="gi"><i class="fas fa-sitemap"></i></div><h4>Structure</h4><p>Contexte, organigramme, contacts clés</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-shield-virus"></i></div><h4>HACCP</h4><p>Résumé plan HACCP et CCPs</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-project-diagram"></i></div><h4>Flux</h4><p>Diagramme de processus</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-building"></i></div><h4>Site</h4><p>Plan simple, description bâtiments</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-boxes"></i></div><h4>Produits</h4><p>Liste produits dans le scope</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-exclamation-circle"></i></div><h4>Exigences</h4><p>Allergènes, claims, certifications</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-users"></i></div><h4>Équipes</h4><p>Horaires shifts, production nuit</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-chart-line"></i></div><h4>Performance</h4><p>Rappels, retraits, plaintes</p></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Liste complète des documents</div>
+    <div class="cl-row"><input type="checkbox"><label>Contexte et structure de l'entreprise, vue d'ensemble des opérations</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Organigramme de management et contacts clés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Résumé du plan HACCP (ou plan de sécurité alimentaire) et CCPs</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Diagramme de flux du processus</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Plan simple du site et description des bâtiments</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Liste des produits ou groupes de produits dans le scope</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Exigences spéciales (allergènes, claims, autres certifications)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Horaires typiques des équipes (shifts)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Planning de production (pour couvrir processus nocturnes ou spécifiques)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Résumé des processus externalisés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Résumé des contrôles opérationnels (audits internes, tests, traçabilité)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Problèmes qualité récents, rappels, retraits, plaintes clients</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Rapport d'audit et certificat de l'année précédente (si CB différent)</label></div>
+  </div>
+</div>
+
+<div id="sub-p-haccp" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> Revue HACCP - F906 §3.2.2</div>
+    <p>L'audit du plan HACCP est une <strong>partie vitale</strong> de l'audit BRCGS. Bonne pratique: planifier la revue HACCP tout au long de l'audit, pas dans une seule section.</p>
+    <ul>
+      <li>Documents: vérifier dangers identifiés, outils d'évaluation des risques, formation équipe HACCP</li>
+      <li>GMP: vérifier exactitude du diagramme de flux</li>
+      <li>Discussions: explication et démonstration des CCP avec le personnel</li>
+      <li>Audit vertical: revue des enregistrements CCP</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> Les 12 Étapes HACCP (Codex Alimentarius)</div>
+    <div class="cl-row"><input type="checkbox"><label>1. Constituer l'équipe HACCP</label></div>
+    <div class="cl-row"><input type="checkbox"><label>2. Décrire le produit</label></div>
+    <div class="cl-row"><input type="checkbox"><label>3. Identifier l'utilisation prévue</label></div>
+    <div class="cl-row"><input type="checkbox"><label>4. Établir le diagramme de flux</label></div>
+    <div class="cl-row"><input type="checkbox"><label>5. Confirmer le diagramme de flux sur site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>6. Analyser les dangers (Principe 1) <span class="tip">F906 §3.2.2<span class="tip-text">Identifier et évaluer tous les dangers significatifs biologiques, chimiques et physiques à chaque étape.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>7. Identifier les CCP (Principe 2)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>8. Établir les limites critiques (Principe 3)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>9. Établir la surveillance des CCP (Principe 4)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>10. Établir les actions correctives (Principe 5)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>11. Établir les procédures de vérification (Principe 6)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>12. Établir la documentation (Principe 7)</label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Rationale de Sécurité Produit - F906 §3.2.1</div>
+    <p>Résume les caractéristiques du produit et des processus qui rendent le produit final microbiologiquement sûr. Exemple pour viande cuite:</p>
+    <ul>
+      <li><strong>Cuisson:</strong> contrôle primaire pour éliminer les micro-organismes</li>
+      <li><strong>Réfrigération:</strong> réduit la détérioration et la croissance</li>
+      <li><strong>Emballage sous vide:</strong> prévient la contamination</li>
+      <li><strong>DLC courte:</strong> réduit la croissance des pathogènes</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-p-scope" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-crosshairs"></i> Scope de Certification - F906 §2.2</div>
+    <p>Le scope doit être convenu entre le site et l'organisme de certification et clairement documenté, sans ambiguïté sur le certificat et le rapport d'audit.</p>
+    <p>Référence: <strong>F931 Guideline for designing certification scope</strong></p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Vérification du Scope</div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer les gammes de produits avec le site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérifier que les produits en production/stockage sont correctement représentés par le scope</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Identifier les produits hors scope du Standard</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérifier les exclusions acceptées (F931)</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Exclusions du Scope - F906 §2.2.1</div>
+    <p>Même si un produit est exclu, le site reste responsable de s'assurer que ces activités ne créent pas de risque (sécurité, authenticité, légalité) pour les produits dans le scope.</p>
+    <p>Une NC peut être levée contre la <strong>clause 6.1.7</strong> si les risques des produits exclus ne sont pas correctement maîtrisés.</p>
+  </div>
+</div>
+
+<div id="sub-p-time" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Durée de l'Audit - F906 §2.4</div>
+    <p>Calculée via le <strong>F903 Audit Duration Calculator</strong> (disponible sur brcgs.com et BRCGS Participate).</p>
+    <p>La durée reflète le temps minimum passé à auditer. Elle n'inclut PAS la préparation ni la rédaction du rapport.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">⏱️</div>
+    <div>
+      <div class="att-title">Règle du Temps en Production</div>
+      <div class="att-body">
+        <strong>~50%</strong> du temps en zones de production (majorité des sites)<br>
+        <strong>Minimum 30%</strong> pour les opérations simples<br><br>
+        Zones de production = production, stockage, réception/expédition, maintenance, laboratoire, NPD, zones externes
+      </div>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-list-ol"></i> Ordre Typique de l'Audit - F906 §2.3</div>
+    <ol>
+      <li>Réunion d'ouverture</li>
+      <li>Revue et challenge du plan HACCP (chaque plan si multiples)</li>
+      <li>Premier audit de production - <strong>ASAP</strong> (30 min max pour audit inopiné)</li>
+      <li>Revue documentaire associée au premier passage terrain</li>
+      <li>Audit vertical, traçabilité et balance de masse</li>
+      <li>Exigences du Standard (techniques complètes)</li>
+      <li>Réunion de clôture</li>
+    </ol>
+  </div>
+  <div class="ref">
+    <div class="ref-title">📊 Variation de Durée</div>
+    <div class="ref-body">Une variation de 30% du temps calculé est possible avec justification. Les heures de début et fin sont enregistrées sur le rapport. Toute variation doit être expliquée.</div>
+  </div>
+</div>`,
+
+            en: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('p-overview')">Overview</button>
+  <button class="sn-btn" onclick="showSub('p-docs')">Required Documents</button>
+  <button class="sn-btn" onclick="showSub('p-haccp')">HACCP</button>
+  <button class="sn-btn" onclick="showSub('p-scope')">Scope</button>
+  <button class="sn-btn" onclick="showSub('p-time')">Duration</button>
+</div>
+
+<div id="sub-p-overview">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Key Principle - F906 §1</div>
+    <p>BRCGS audits are <strong>process audits</strong>, not checklist or "tick-box" exercises. The emphasis should be on auditing systems rather than just reading through multiple documents or records.</p>
+    <p>Example: hygiene practices could be audited by reading procedure documents, BUT ALSO by asking staff about the process, observing it in practice and inspecting cleaned equipment.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">🔄</div>
+    <div>
+      <div class="att-title">Auditor's Loop (Figure 1 - F906)</div>
+      <div class="att-body">
+        <strong>1. RECEIVE</strong> - Obtain relevant information from the site. Understand activity by questioning staff.<br>
+        <strong>2. CHECK</strong> - Verify what happens in practice. Does procedure reflect ways of working? Are controls consistently applied?<br>
+        <strong>3. CHALLENGE</strong> - Ensure process is effective. Are correct risks managed? Can site justify reasoning with evidence?
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check-square"></i> Minimum Required - F906 §2.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Understand scope: key operations, products, processes, services, additional office locations and likely hazards</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Be aware of NCs from previous audit: verify effectiveness of corrective action, root cause analysis and preventive action</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Identify specific examples to refer to: previous recalls or incidents</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Develop audit schedule including all Standard requirements + additional modules requested</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Important</div>
+    <p>Auditor preparation time is <strong>supplementary</strong> to the audit duration. It is not included in the duration calculation.</p>
+  </div>
+</div>
+
+<div id="sub-p-docs" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-folder-open"></i> Documents to be Supplied - F906 §2.1.2</div>
+    <p>The company must supply this information to the certification body BEFORE the audit.</p>
+  </div>
+  <div class="grid2">
+    <div class="gc"><div class="gi"><i class="fas fa-sitemap"></i></div><h4>Structure</h4><p>Background, org chart, key contacts</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-shield-virus"></i></div><h4>HACCP</h4><p>Summary of HACCP plan and CCPs</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-project-diagram"></i></div><h4>Flow</h4><p>Process flow diagram</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-building"></i></div><h4>Site</h4><p>Simple site plan, building description</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-boxes"></i></div><h4>Products</h4><p>List of products within scope</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-exclamation-circle"></i></div><h4>Requirements</h4><p>Allergens, claims, certifications</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-users"></i></div><h4>Teams</h4><p>Shift patterns, night production</p></div>
+    <div class="gc"><div class="gi"><i class="fas fa-chart-line"></i></div><h4>Performance</h4><p>Recalls, withdrawals, complaints</p></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Complete Document List</div>
+    <div class="cl-row"><input type="checkbox"><label>Background, company structure and overview of operations</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Management organisational chart and key contacts</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Summary of HACCP (or food safety plan) and CCPs</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Process flow diagram</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Simple site plan and building fabrication description</label></div>
+    <div class="cl-row"><input type="checkbox"><label>List of products or product groups within audit scope</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Special handling requirements (allergens, claims, other certifications)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Typical staff shift patterns</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Production schedules (to cover night-time or specific processes)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Outline of outsourced processes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Outline of operational controls (internal audits, testing, traceability)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Recent quality issues, recalls, withdrawals, customer complaints</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Previous year's audit report and certificate (if different CB)</label></div>
+  </div>
+</div>
+
+<div id="sub-p-haccp" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> HACCP Review - F906 §3.2.2</div>
+    <p>Auditing the HACCP plan is a <strong>vital part</strong> of the BRCGS audit. Good practice: schedule HACCP review throughout the audit, not just in one section.</p>
+    <ul>
+      <li>Documents: confirm correct hazards identified, risk assessment tools, HACCP team training</li>
+      <li>GMP: verify accuracy of process flow diagram</li>
+      <li>Staff discussions: explanation and demonstration of CCP operation</li>
+      <li>Vertical audit: review of CCP records</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> 12 HACCP Steps (Codex Alimentarius)</div>
+    <div class="cl-row"><input type="checkbox"><label>1. Assemble HACCP team</label></div>
+    <div class="cl-row"><input type="checkbox"><label>2. Describe the product</label></div>
+    <div class="cl-row"><input type="checkbox"><label>3. Identify intended use</label></div>
+    <div class="cl-row"><input type="checkbox"><label>4. Construct flow diagram</label></div>
+    <div class="cl-row"><input type="checkbox"><label>5. Confirm flow diagram on-site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>6. Conduct hazard analysis (Principle 1) <span class="tip">F906 §3.2.2<span class="tip-text">Identify and evaluate all significant biological, chemical and physical hazards at each step.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>7. Identify CCPs (Principle 2)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>8. Establish critical limits (Principle 3)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>9. Establish CCP monitoring (Principle 4)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>10. Establish corrective actions (Principle 5)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>11. Establish verification procedures (Principle 6)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>12. Establish documentation (Principle 7)</label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Product Safety Rationale - F906 §3.2.1</div>
+    <p>Summarises characteristics of product and processes that make the final product microbiologically safe. Example for cooked meat:</p>
+    <ul>
+      <li><strong>Cooking:</strong> primary control to remove micro-organisms</li>
+      <li><strong>Chilling:</strong> reduces deterioration and organism growth</li>
+      <li><strong>Vacuum packing:</strong> prevents contamination during storage</li>
+      <li><strong>Short shelf-life:</strong> reduces opportunity for pathogen growth</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-p-scope" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-crosshairs"></i> Certification Scope - F906 §2.2</div>
+    <p>Scope must be agreed between site and certification body and clearly documented, without ambiguity on the certificate and audit report.</p>
+    <p>Reference: <strong>F931 Guideline for designing certification scope</strong></p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Scope Verification</div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm product ranges with site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verify products in production/storage are correctly represented by scope</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Identify products outside scope of Standard</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verify accepted exclusions (F931)</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Exclusions from Scope - F906 §2.2.1</div>
+    <p>Even if a product is excluded, the site remains responsible for ensuring these activities do not create a risk (safety, authenticity, legality) to products within scope.</p>
+    <p>A NC may be given against <strong>clause 6.1.7</strong> where risks from excluded products have not been suitably controlled.</p>
+  </div>
+</div>
+
+<div id="sub-p-time" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Audit Duration - F906 §2.4</div>
+    <p>Calculated via <strong>F903 Audit Duration Calculator</strong> (available on brcgs.com and BRCGS Participate).</p>
+    <p>Duration reflects minimum time spent auditing. Does NOT include preparation or report writing.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">⏱️</div>
+    <div>
+      <div class="att-title">Production Time Rule</div>
+      <div class="att-body">
+        <strong>~50%</strong> of time in production areas (majority of sites)<br>
+        <strong>Minimum 30%</strong> for simple operations<br><br>
+        Production areas = production, storage, intake/dispatch, maintenance, laboratory, NPD, external areas
+      </div>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-list-ol"></i> Typical Audit Order - F906 §2.3</div>
+    <ol>
+      <li>Opening meeting</li>
+      <li>Review and challenge HACCP plan (each plan if multiple)</li>
+      <li>First production audit - <strong>ASAP</strong> (within 30 min for unannounced)</li>
+      <li>Documentation review associated with first production visit</li>
+      <li>Vertical audit, traceability and mass balance</li>
+      <li>Standard requirements (full range of techniques)</li>
+      <li>Closing meeting</li>
+    </ol>
+  </div>
+  <div class="ref">
+    <div class="ref-title">📊 Duration Variation</div>
+    <div class="ref-body">A 30% variation from the calculated time is available with suitable justification. Start and finish times are recorded on the audit report. Any variation must be explained.</div>
+  </div>
+</div>`
+        }
+    },
+
+    opening: {
+        icon: 'fa-door-open',
+        title: { fr: 'Réunion d\'Ouverture', en: 'Opening Meeting' },
+        subtitle: { fr: 'F906 §3.1 - Début de l\'audit', en: 'F906 §3.1 - Start of audit' },
+        content: {
+            fr: `
+<div class="attention">
+  <div class="att-icon">🚀</div>
+  <div>
+    <div class="att-title">URGENT: Entrer en production ASAP!</div>
+    <div class="att-body">
+      <strong>Audit inopiné:</strong> dans les <strong>30 minutes</strong> après l'arrivée sur site<br>
+      <strong>Audit annoncé:</strong> dès que possible après la réunion d'ouverture<br>
+      Cela fournit une compréhension claire du processus de production et permet de recueillir des informations pour la suite de l'audit.
+    </div>
+  </div>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('o-points')">Points à couvrir</button>
+  <button class="sn-btn" onclick="showSub('o-participants')">Participants</button>
+  <button class="sn-btn" onclick="showSub('o-notes')">Notes</button>
+</div>
+
+<div id="sub-o-points">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Objectif - F906 §3.1</div>
+    <p>La réunion d'ouverture doit être de durée suffisante pour couvrir tous les points ci-dessous.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> Points Obligatoires - F906 §3.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Expliquer les rôles du personnel (site + auditeurs + witness assessors) <span class="tip">F906 §3.1<span class="tip-text">Inclure tout witness assessor présent.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer le scope de l'audit <span class="tip">F906 §2.2<span class="tip-text">Vérifier que les produits sur site correspondent au scope.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Décrire le processus d'audit</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer l'agenda: horaires, pauses, repas - noter les activités dépendantes du temps <span class="tip">F906 §3.1<span class="tip-text">Ex: activités qui n'ont lieu qu'à certains moments, disponibilité du personnel clé.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Arrangements pour contacter le siège social (si applicable)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Établir que l'audit est un processus d'échantillonnage</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Expliquer les résultats possibles de l'audit</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer la confidentialité</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Répondre aux questions du personnel du site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Convenir des permissions nécessaires (ex: copies de documents, photos)</label></div>
+  </div>
+</div>
+
+<div id="sub-o-participants" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-users"></i> Participants Requis - F906 §3.1</div>
+    <p>La réunion d'ouverture doit être assistée par <strong>au moins un membre de la direction senior</strong> du site.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-user-tie"></i> Direction Senior</div>
+    <div class="cl-row"><input type="checkbox"><label>Le manager le plus senior (responsable de la gestion quotidienne du site) <span class="tip">F906 §3.1<span class="tip-text">Si absent pour audit inopiné: un deputy nommé doit être disponible (clause 1.2.1). Ce représentant doit être suffisamment senior pour prendre des décisions sur les NC.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Responsable Qualité</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Responsable Production</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Équipe HACCP (si disponible)</label></div>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-lightbulb"></i> Pourquoi la Direction Senior?</div>
+    <ul>
+      <li>La gestion efficace de la sécurité alimentaire commence par l'engagement de la direction</li>
+      <li>Assure que le processus, le scope et les ressources sont compris et convenus</li>
+      <li>La culture de sécurité produit commence avec la direction senior (clause 1.1.2)</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-o-notes" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-pen"></i> Notes d'Auditeur - F906 §2.5</div>
+    <p>Tout au long de l'audit, l'auditeur prend des notes sur les preuves de conformité et de non-conformité.</p>
+    <p>Les notes doivent être: <strong>appropriées, lisibles et complètes</strong> pour permettre la revue de l'audit et confirmer la décision de certification.</p>
+    <p>L'auditeur peut demander des copies de documents (ex: organigramme, diagrammes de flux).</p>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Non-Conformités - F906 §2.6</div>
+    <p>Toute NC identifiée doit être communiquée <strong>immédiatement</strong> au représentant du site. Cela:</p>
+    <ul>
+      <li>Évite les malentendus (permet de discuter avec les personnes concernées)</li>
+      <li>Permet au site de fournir des preuves supplémentaires immédiatement</li>
+      <li>Évite les désaccords lors de la réunion de clôture</li>
+    </ul>
+  </div>
+</div>`,
+
+            en: `
+<div class="attention">
+  <div class="att-icon">🚀</div>
+  <div>
+    <div class="att-title">URGENT: Enter production ASAP!</div>
+    <div class="att-body">
+      <strong>Unannounced audit:</strong> within <strong>30 minutes</strong> of arriving on site<br>
+      <strong>Announced audit:</strong> as soon as possible after opening meeting<br>
+      This provides a clear understanding of the production process and allows gathering information for the rest of the audit.
+    </div>
+  </div>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('o-points')">Points to Cover</button>
+  <button class="sn-btn" onclick="showSub('o-participants')">Participants</button>
+  <button class="sn-btn" onclick="showSub('o-notes')">Notes</button>
+</div>
+
+<div id="sub-o-points">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Objective - F906 §3.1</div>
+    <p>The opening meeting must be of sufficient duration to cover all points below.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> Mandatory Points - F906 §3.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Explain roles of personnel (site + auditors + witness assessors) <span class="tip">F906 §3.1<span class="tip-text">Include any witness assessor present.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm scope of audit <span class="tip">F906 §2.2<span class="tip-text">Verify products on site match scope.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Outline the audit process</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm agenda: scheduling, breaks, meals - note time-dependent activities <span class="tip">F906 §3.1<span class="tip-text">E.g. activities that only happen infrequently or availability of key staff.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Arrangements for contacting company head office (where appropriate)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Establish that the audit is a sampling process</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Explain potential audit outcomes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm confidentiality</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Answer questions from site personnel</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Agree necessary site permissions (e.g. copies of documents, photographs)</label></div>
+  </div>
+</div>
+
+<div id="sub-o-participants" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-users"></i> Required Participants - F906 §3.1</div>
+    <p>Opening meeting must be attended by <strong>at least one member of the site's senior management</strong>.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-user-tie"></i> Senior Management</div>
+    <div class="cl-row"><input type="checkbox"><label>Most senior manager (responsible for hands-on, daily running of site) <span class="tip">F906 §3.1<span class="tip-text">If absent for unannounced audit: nominated deputy must be available (clause 1.2.1). Must be sufficiently senior to make decisions on NCs.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Quality Manager</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Production Manager</label></div>
+    <div class="cl-row"><input type="checkbox"><label>HACCP Team (if available)</label></div>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-lightbulb"></i> Why Senior Management?</div>
+    <ul>
+      <li>Effective product safety management starts with senior management commitment</li>
+      <li>Ensures audit process, scope and resource requirements are understood and agreed</li>
+      <li>Product safety culture starts with senior management (clause 1.1.2)</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-o-notes" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-pen"></i> Auditor's Notes - F906 §2.5</div>
+    <p>Throughout the audit, the auditor takes notes on evidence of conformity and non-conformity.</p>
+    <p>Notes must be: <strong>appropriate, legible and comprehensive</strong> to allow audit review and confirm certification decision.</p>
+    <p>Auditor may request copies of documents (e.g. org chart, process flow diagrams).</p>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Non-Conformities - F906 §2.6</div>
+    <p>Any NC identified must be communicated <strong>immediately</strong> to the site representative. This:</p>
+    <ul>
+      <li>Avoids misunderstandings (allows discussion with relevant people)</li>
+      <li>Allows site to produce additional evidence supporting compliance</li>
+      <li>Helps avoid disagreement at the closing meeting</li>
+    </ul>
+  </div>
+</div>`
+        }
+    },
+
+    production: {
+        icon: 'fa-industry',
+        title: { fr: 'Audit de Production & GMP', en: 'Production & GMP Audit' },
+        subtitle: { fr: 'F906 §3.2 - 50% du temps minimum', en: 'F906 §3.2 - 50% minimum time' },
+        content: {
+            fr: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('pr-overview')">Vue d'ensemble</button>
+  <button class="sn-btn" onclick="showSub('pr-ccp')">CCP</button>
+  <button class="sn-btn" onclick="showSub('pr-changeover')">Changement</button>
+  <button class="sn-btn" onclick="showSub('pr-trace')">Traçabilité</button>
+  <button class="sn-btn" onclick="showSub('pr-equip')">Équipements</button>
+  <button class="sn-btn" onclick="showSub('pr-staff')">Personnel</button>
+  <button class="sn-btn" onclick="showSub('pr-culture')">Culture</button>
+</div>
+
+<div id="sub-pr-overview">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Règle d'Or - F906 §3.2</div>
+    <p><strong>~50%</strong> du temps d'audit en zones de production. L'auditeur enregistre le temps passé en production dans le rapport.</p>
+    <p>Zones de production: production, stockage, réception/expédition, maintenance, laboratoire, NPD, zones externes (sécurité).</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">🔍</div>
+    <div>
+      <div class="att-title">Méthode d'Audit - F906 §3.2</div>
+      <div class="att-body">
+        Les informations collectées lors des visites de production (audits GMP) doivent être challengées lors de la revue documentaire et vice versa.<br><br>
+        <strong>Exemples de liens terrain ↔ documents:</strong><br>
+        • Noms/rôles opérateurs → vérifier leurs enregistrements de formation<br>
+        • MP/emballages en stockage → comparer avec spécifications et scope<br>
+        • Références équipements → vérifier enregistrements d'étalonnage/nettoyage<br>
+        • Codes lots MP → vérifier approbation fournisseurs<br>
+        • Objets en verre/plastique dur → vérifier registre verre
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-eye"></i> Points d'Observation en Production</div>
+    <div class="cl-row"><input type="checkbox"><label>Flux HACCP: réception → stockage → production → conditionnement → expédition</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Changement de produit et démarrage de ligne (§3.5 et §3.6)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Surveillance des CCP</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Processus de réception et d'expédition</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Sécurité du site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Évaluation de la lutte antiparasitaire</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Discussions avec le personnel de production</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-ccp" style="display:none">
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-crosshairs"></i> Points Critiques pour la Maîtrise (CCP)</div>
+    <p>Points où un contrôle peut être appliqué pour prévenir ou éliminer un danger pour la sécurité alimentaire ou le réduire à un niveau acceptable.</p>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-lightbulb"></i> Exemples de CCP Courants</div>
+    <ul>
+      <li><strong>Cuisson/Pasteurisation:</strong> température minimum et durée (ex: 70°C pendant 2 min)</li>
+      <li><strong>Refroidissement:</strong> température maximum et délai (ex: <4°C en moins de 4h)</li>
+      <li><strong>Détection de métaux:</strong> sensibilité appropriée (ex: Fe 2.5mm, SS 3.5mm)</li>
+      <li><strong>pH:</strong> niveau maximum (ex: pH < 4.6 pour produits acides)</li>
+      <li><strong>Activité de l'eau (Aw):</strong> niveau maximum (ex: Aw < 0.85)</li>
+      <li><strong>Traitement thermique:</strong> validation du processus</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check-double"></i> Vérifications CCP - F906 §3.2.2</div>
+    <div class="cl-row"><input type="checkbox"><label>CCP documentés dans le plan HACCP correspondent aux CCP observés en production <span class="tip">F906 §3.2<span class="tip-text">Prendre le diagramme de flux en production pour vérification.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Limites critiques définies et respectées en pratique</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements de surveillance complets et à jour</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions correctives documentées en cas d'écart aux limites critiques</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Étalonnage des équipements de contrôle (thermomètres, balances, etc.)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Personnel formé et compétent pour surveiller les CCP</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-changeover" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exchange-alt"></i> Changement de Produit - F906 §3.5</div>
+    <p>Clause 6.2.2: les sites doivent gérer les changements de produit pour assurer un niveau de qualité et de contrôle approprié.</p>
+    <p>Si mal géré, risques: produit incorrect conditionné, étiquettes incorrectes (<strong>cause majeure de rappels</strong>), contamination croisée microbiologique ou allergènes.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">📋</div>
+    <div>
+      <div class="att-title">Obligation - F906 §3.5</div>
+      <div class="att-body">Le planning doit inclure <strong>au moins un changement de produit</strong>. Si impossible (aucun changement prévu), cela doit être expliqué dans le rapport d'audit. Discuter lors de l'ouverture pour établir quand les changements auront lieu.</div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-tasks"></i> Points à Vérifier lors du Changement</div>
+    <div class="cl-row"><input type="checkbox"><label>Fiches de contrôle documentées utilisées lors du changement</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Lignes correctement nettoyées, incluant le retrait de l'ancien emballage</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Emballage alloué à la ligne via une procédure contrôlée (clause 6.2.1) <span class="tip">F906 §6.2.1<span class="tip-text">Cause majeure de rappels: étiquettes incorrectes utilisées.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Lignes prêtes pour la nouvelle production: CCP et paramètres qualité correctement réglés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Tests ATP (si utilisés): zones sélectionnées, procédures, critères pass/fail <span class="tip">F906 §3.5<span class="tip-text">Observer l'activité si possible.</span></span></label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-play"></i> Démarrage de Ligne - F906 §3.6</div>
+    <p>Le planning doit inclure <strong>au moins un démarrage de ligne</strong>. Bonne pratique: accompagner le personnel responsable de la validation de ligne pour comprendre:</p>
+    <ul>
+      <li>Ce qui est vérifié</li>
+      <li>Les critères d'acceptation</li>
+      <li>La compréhension du personnel sur la pertinence des contrôles</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-pr-trace" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-route"></i> Audit Vertical et Traçabilité - F906 §3.7</div>
+    <p>Principe: toutes les activités ayant contribué à la mise en marché d'un lot spécifique peuvent être auditées pour conformité.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Ce que Facilite l'Audit Vertical</div>
+    <div class="cl-row"><input type="checkbox"><label>Test de traçabilité: suivre des lots de MP depuis le fournisseur jusqu'au client</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérification de l'exactitude du diagramme de flux</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Test de la balance de masse</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Échantillonnage d'une large gamme de documents et enregistrements</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Comparaison de documents de différentes parties du processus</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Revue de l'étiquetage produit et des processus de vérification</label></div>
+  </div>
+  <div class="attention">
+    <div class="att-icon">⏱️</div>
+    <div>
+      <div class="att-title">Délai de Traçabilité</div>
+      <div class="att-body">
+        Informations sur site (réception MP → expédition PF): <strong>dans les 4 heures</strong><br>
+        Informations chaîne d'approvisionnement (fournisseurs, transporteurs): dans un délai approprié
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-search"></i> Procédure de Test de Traçabilité</div>
+    <div class="cl-row"><input type="checkbox"><label>Sélectionner un produit fabriqué 1 à 5 mois auparavant (idéalement dans la DLC) <span class="tip">F906 §3.7<span class="tip-text">Pas trop récent (test du système d'archivage), pas trop vieux (systèmes peuvent avoir changé).</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>La sélection est contrôlée par l'auditeur (produit acheté, documents de vente, etc.)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Tracer depuis le produit fini vers les matières premières (direction habituelle)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérifier les documents de lotissement et codes lots</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer les dates de péremption</label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-balance-scale"></i> Balance de Masse - F906 §3.8</div>
+    <p>Réconciliation de la quantité de MP entrante avec la quantité utilisée dans les produits finis, en tenant compte des déchets et du rework.</p>
+    <div class="ref">
+      <div class="ref-title">Formule</div>
+      <div class="ref-body"><strong>MP achetée = MP utilisée dans PF + MP restante en stock + Déchets & Rework</strong></div>
+    </div>
+    <p><strong>Fréquence requise:</strong></p>
+    <ul>
+      <li>Avec claims sur emballage (clause 5.4.5): selon le schéma de certification, ou toutes les 6 mois minimum</li>
+      <li>Sans claims (clause 3.9.3): vérification annuelle</li>
+      <li>Produits commercialisés (clauses 9.6.2/9.6.3): vérification annuelle</li>
+    </ul>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-calculator"></i> Exemple de Balance de Masse (F906 §3.8)</div>
+    <p>Site conditionnant des pommes: 20 000 kg achetés, conditionnés sur 3 jours:</p>
+    <ul>
+      <li>Jour 1: 10 000 × 4-pack + 2 000 × 10-bags + 100 kg déchets</li>
+      <li>Jour 2: 7 000 × 4-pack + 300 × 10-bags + 330 kg déchets</li>
+      <li>Jour 3: 10 000 × 4-pack (lot terminé) + 400 kg déchets</li>
+    </ul>
+    <p>Total utilisé ≈ 20 480 kg vs 20 000 kg achetés → acceptable (variation inhérente au produit)</p>
+    <p><strong>Note:</strong> Le PF conditionné ne doit JAMAIS dépasser significativement les quantités de MP.</p>
+  </div>
+</div>
+
+<div id="sub-pr-equip" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-cogs"></i> Équipements - F906 §3.2.7</div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-drafting-compass"></i> Conception Équipements - F906 §3.2.7.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Comprendre les processus du site (procédure documentée, utilisation en pratique, enregistrements) <span class="tip">F906 §4.6<span class="tip-text">Section 4.6 substantiellement mise à jour pour Issue 9. L'auditeur n'inspecte pas chaque joint ou boulon.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Inspecter quelques exemples pertinents d'équipements avec implications sécurité/qualité</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérifier que les processus sont proportionnels à la complexité et au risque de l'équipement</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-soap"></i> Hygiène des Équipements - F906 §3.2.7.2</div>
+    <div class="cl-row"><input type="checkbox"><label><strong>OUVRIR et INSPECTER</strong> les équipements pour évaluer si le nettoyage est conforme <span class="tip">F906 §3.2.7.2<span class="tip-text">La production ne doit PAS être arrêtée pour cela. Utiliser les équipements non opérationnels pendant l'audit.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Évaluer et challenger les contrôles post-désinfection</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Prévoir du personnel qualifié (équipe maintenance) pour ouvrir les équipements en sécurité</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-shield-alt"></i> Équipements Critiques - F906 §3.2.7.3</div>
+    <div class="cl-row"><input type="checkbox"><label>Procédure documentée: existe, à jour, site comprend le processus et la pertinence des résultats</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Observer l'activité (ex: test détecteur métaux - est-il réalisé correctement?)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements: tests précédents, résultats acceptables (dans les limites légales)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Gestion des rejets/résultats hors spécification: appropriée et conforme aux exigences légales</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-staff" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-comments"></i> Discussions avec le Personnel - F906 §3.3</div>
+    <p>L'objectif est de s'assurer que l'individu comprend les procédures qu'il effectue et les opère correctement.</p>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-question-circle"></i> Style de Questionnement - F906 §3.3.1 (Entonnoir)</div>
+    <ul>
+      <li><strong>Questions ouvertes:</strong> "Pouvez-vous expliquer...?" "Comment faites-vous...?" "Que feriez-vous si...?" "Pouvez-vous me montrer...?"</li>
+      <li><strong>Questions challengeantes:</strong> "Comment le site a-t-il établi cette limite critique?" "Comment vérifiez-vous que... est efficace?"</li>
+      <li><strong>Questions fermées:</strong> "Cela signifie-t-il...?" "Faites-vous...?" (pour confirmer des faits)</li>
+    </ul>
+  </div>
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-user-tie"></i> Interview du Manager Senior - F906 §3.3.2</div>
+    <p>Discuter des politiques du site relatives à la section 1 du Standard:</p>
+    <ul>
+      <li>Politique et objectifs de l'entreprise et leur communication</li>
+      <li>Méthodes pour rester à jour (clause 1.1.8)</li>
+      <li>Culture de sécurité produit (clause 1.1.2)</li>
+      <li>Politique de formation (section 7 du Standard)</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-pr-culture" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-heart"></i> Culture de Sécurité Produit - F906 §3.4</div>
+    <p>Attitudes, valeurs et croyances partagées relatives à l'importance des processus de sécurité alimentaire. Le Standard exige un <strong>plan</strong> pour développer et améliorer continuellement cette culture.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Le Plan Doit Inclure (Minimum)</div>
+    <div class="cl-row"><input type="checkbox"><label>Activités définies impliquant toutes les sections ayant un impact sur la sécurité alimentaire</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Communication (chaîne d'approvisionnement et interne)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Formation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Retour d'information des employés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Mesure de performance sur les activités sécurité/qualité</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Indication sur comment les activités seront réalisées et mesurées</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Calendrier prévu pour la réalisation des activités</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Évaluation de la Culture</div>
+    <p>L'audit de la culture se fait en plusieurs étapes:</p>
+    <ol>
+      <li>Discussion sur le plan avec un manager senior</li>
+      <li>Revue du plan documenté</li>
+      <li>Preuves de mise en œuvre (autres parties de l'audit, discussions personnel, revue de direction)</li>
+    </ol>
+    <p>Un plan sur plusieurs années est acceptable. La première année: vérifier que le plan existe et que les activités sont introduites.</p>
+  </div>
+</div>`,
+
+            en: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('pr-overview')">Overview</button>
+  <button class="sn-btn" onclick="showSub('pr-ccp')">CCP</button>
+  <button class="sn-btn" onclick="showSub('pr-changeover')">Changeover</button>
+  <button class="sn-btn" onclick="showSub('pr-trace')">Traceability</button>
+  <button class="sn-btn" onclick="showSub('pr-equip')">Equipment</button>
+  <button class="sn-btn" onclick="showSub('pr-staff')">Staff</button>
+  <button class="sn-btn" onclick="showSub('pr-culture')">Culture</button>
+</div>
+
+<div id="sub-pr-overview">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Golden Rule - F906 §3.2</div>
+    <p><strong>~50%</strong> of audit time in production areas. Auditor records time spent in production in the audit report.</p>
+    <p>Production areas: production, storage, intake/dispatch, maintenance, laboratory, NPD, external areas (security).</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">🔍</div>
+    <div>
+      <div class="att-title">Audit Method - F906 §3.2</div>
+      <div class="att-body">
+        Information collected during production visits (GMP audits) should be challenged during document review and vice versa.<br><br>
+        <strong>Examples of floor ↔ document links:</strong><br>
+        • Operator names/roles → check their training records<br>
+        • RM/packaging in storage → compare with specifications and scope<br>
+        • Equipment references → check calibration/cleaning records<br>
+        • RM batch codes → check supplier approval documentation<br>
+        • Glass/hard plastic items → check glass register
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-eye"></i> Production Observation Points</div>
+    <div class="cl-row"><input type="checkbox"><label>HACCP flow: goods-in → storage → production → packing → dispatch</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Product changeover and line start-up (§3.5 and §3.6)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>CCP monitoring</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Goods receipt and product dispatch processes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Site security</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Pest control assessment</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Discussions with production staff</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-ccp" style="display:none">
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-crosshairs"></i> Critical Control Points (CCPs)</div>
+    <p>Points where control can be applied to prevent or eliminate a food safety hazard or reduce it to an acceptable level.</p>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-lightbulb"></i> Common CCP Examples</div>
+    <ul>
+      <li><strong>Cooking/Pasteurisation:</strong> minimum temperature and time (e.g. 70°C for 2 min)</li>
+      <li><strong>Cooling:</strong> maximum temperature and time (e.g. <4°C within 4 hours)</li>
+      <li><strong>Metal detection:</strong> appropriate sensitivity (e.g. Fe 2.5mm, SS 3.5mm)</li>
+      <li><strong>pH:</strong> maximum level (e.g. pH < 4.6 for acidic products)</li>
+      <li><strong>Water activity (Aw):</strong> maximum level (e.g. Aw < 0.85)</li>
+      <li><strong>Thermal processing:</strong> process validation</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check-double"></i> CCP Checks - F906 §3.2.2</div>
+    <div class="cl-row"><input type="checkbox"><label>CCPs documented in HACCP plan match CCPs observed in production <span class="tip">F906 §3.2<span class="tip-text">Take process flow diagram into production for verification.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Critical limits defined and met in practice</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Monitoring records complete and up to date</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Corrective actions documented when critical limits are exceeded</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Calibration of monitoring equipment (thermometers, scales, etc.)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Staff trained and competent to monitor CCPs</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-changeover" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exchange-alt"></i> Product Changeover - F906 §3.5</div>
+    <p>Clause 6.2.2: sites must manage product changeovers to ensure appropriate level of quality and control.</p>
+    <p>If incorrectly managed, risks: incorrect product packed, incorrect labels used (<strong>major cause of recalls</strong>), microbiological or allergen cross-contamination.</p>
+  </div>
+  <div class="attention">
+    <div class="att-icon">📋</div>
+    <div>
+      <div class="att-title">Requirement - F906 §3.5</div>
+      <div class="att-body">Schedule must include <strong>at least one product changeover</strong>. If not possible (none scheduled), this must be explained in the audit report. Discuss during opening meeting to establish when changeovers will take place.</div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-tasks"></i> Points to Verify During Changeover</div>
+    <div class="cl-row"><input type="checkbox"><label>Documented check sheets used during changeover process</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Lines suitably cleaned, including removal of old packaging</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Packaging allocated to line via controlled procedure (clause 6.2.1) <span class="tip">F906 §6.2.1<span class="tip-text">Major recall cause: incorrect labels used.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Lines ready for new production: CCPs and quality parameters correctly set</label></div>
+    <div class="cl-row"><input type="checkbox"><label>ATP swabs (if used): areas selected, procedures, pass/fail criteria <span class="tip">F906 §3.5<span class="tip-text">Witness the activity being completed wherever practical.</span></span></label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-play"></i> Line Start-up - F906 §3.6</div>
+    <p>Schedule must include <strong>at least one line start-up</strong>. Good practice: shadow staff responsible for line sign-off to understand:</p>
+    <ul>
+      <li>What is being checked</li>
+      <li>The acceptance criteria</li>
+      <li>Staff understanding of the relevance of checks and criteria</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-pr-trace" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-route"></i> Vertical Audit and Traceability - F906 §3.7</div>
+    <p>Principle: all activities contributing to the trade of a specific batch can be audited for conformity.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> What the Vertical Audit Facilitates</div>
+    <div class="cl-row"><input type="checkbox"><label>Traceability test: trace batches from supplier through all stages to customer</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verification of process flow diagram accuracy</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Mass balance test</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Sampling of wide range of documents and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Comparison of documents from different parts of process</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Review of product labelling and verification processes</label></div>
+  </div>
+  <div class="attention">
+    <div class="att-icon">⏱️</div>
+    <div>
+      <div class="att-title">Traceability Timescale</div>
+      <div class="att-body">
+        On-site information (RM receipt → FP dispatch): <strong>within 4 hours</strong><br>
+        Supply chain information (suppliers, hauliers): within suitable period for timely action
+      </div>
+    </div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-search"></i> Traceability Test Procedure</div>
+    <div class="cl-row"><input type="checkbox"><label>Select product manufactured 1-5 months previously (ideally within shelf-life) <span class="tip">F906 §3.7<span class="tip-text">Not too recent (tests archive system), not too old (systems may have changed).</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Product selection controlled by auditor (purchased product, sales documents, etc.)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Trace from finished product back to raw materials (usual direction)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verify lot coding documents and batch codes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm best before/use by dates</label></div>
+  </div>
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-balance-scale"></i> Mass Balance - F906 §3.8</div>
+    <p>Reconciliation of incoming raw material against amount used in finished products, accounting for waste and rework.</p>
+    <div class="ref">
+      <div class="ref-title">Formula</div>
+      <div class="ref-body"><strong>RM purchased = RM used in FP + Unused RM in storage + Waste & Rework</strong></div>
+    </div>
+    <p><strong>Required frequency:</strong></p>
+    <ul>
+      <li>With on-pack claims (clause 5.4.5): per certification scheme requirements, or every 6 months minimum</li>
+      <li>Without claims (clause 3.9.3): annual check</li>
+      <li>Traded products (clauses 9.6.2/9.6.3): annual check</li>
+    </ul>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-calculator"></i> Mass Balance Example (F906 §3.8)</div>
+    <p>Site packing apples: 20,000 kg purchased, packed over 3 days:</p>
+    <ul>
+      <li>Day 1: 10,000 × 4-pack + 2,000 × 10-bags + 100 kg waste</li>
+      <li>Day 2: 7,000 × 4-pack + 300 × 10-bags + 330 kg waste</li>
+      <li>Day 3: 10,000 × 4-pack (batch finished) + 400 kg waste</li>
+    </ul>
+    <p>Total used ≈ 20,480 kg vs 20,000 kg purchased → acceptable (inherent product variation)</p>
+    <p><strong>Note:</strong> Packed FP should NEVER significantly exceed RM batch quantities.</p>
+  </div>
+</div>
+
+<div id="sub-pr-equip" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-cogs"></i> Equipment - F906 §3.2.7</div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-drafting-compass"></i> Equipment Design - F906 §3.2.7.1</div>
+    <div class="cl-row"><input type="checkbox"><label>Understand site processes (documented process, used in practice, records complete) <span class="tip">F906 §4.6<span class="tip-text">Section 4.6 substantially updated for Issue 9. Auditor does not inspect every seal or bolt.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Inspect small number of relevant equipment examples with food safety/quality implications</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verify site processes are proportional to complexity and risk of specific equipment</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-soap"></i> Equipment Hygiene - F906 §3.2.7.2</div>
+    <div class="cl-row"><input type="checkbox"><label><strong>OPEN and INSPECT</strong> equipment to assess if cleaning is compliant <span class="tip">F906 §3.2.7.2<span class="tip-text">Production should NOT be stopped for this. Use non-operating equipment during audit.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Assess and challenge post-sanitation checks</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Arrange qualified staff (engineering team) to open equipment safely</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-shield-alt"></i> Critical Equipment - F906 §3.2.7.3</div>
+    <div class="cl-row"><input type="checkbox"><label>Documented procedure: exists, up to date, site understands process and relevance of results</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Watch the activity (e.g. metal detector test - is it completed correctly?)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Records: previous tests, acceptable results (within legal limits)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Handling of rejects/out-of-spec results: appropriate and legally compliant</label></div>
+  </div>
+</div>
+
+<div id="sub-pr-staff" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-comments"></i> Discussions with Staff - F906 §3.3</div>
+    <p>Key aim: ensure individual understands procedures they undertake and operates them correctly.</p>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-question-circle"></i> Questioning Style - F906 §3.3.1 (Question Funnel)</div>
+    <ul>
+      <li><strong>Open questions:</strong> "Please can you explain...?" "How do you...?" "What would you do if...?" "Can you show me...?"</li>
+      <li><strong>Challenging:</strong> "How did the company set that critical limit?" "How does the company check that... is effective?"</li>
+      <li><strong>Closed questions:</strong> "Does that mean...?" "Do you...?" (to establish or confirm facts)</li>
+    </ul>
+  </div>
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-user-tie"></i> Interviewing Senior Manager - F906 §3.3.2</div>
+    <p>Discuss site policies relating to section 1 of the Standard:</p>
+    <ul>
+      <li>Company policy and objectives and how communicated</li>
+      <li>Methods for remaining up to date (clause 1.1.8)</li>
+      <li>Product safety culture (clause 1.1.2)</li>
+      <li>Training policy (section 7 of Standard)</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-pr-culture" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-heart"></i> Product Safety Culture - F906 §3.4</div>
+    <p>Shared attitudes, values and beliefs relating to the importance of product safety processes. Standard requires a <strong>plan</strong> to develop and continually improve this culture.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Plan Must Include (Minimum)</div>
+    <div class="cl-row"><input type="checkbox"><label>Defined activities involving all sections impacting product safety</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Communication (supply chain and internal)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Training</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Feedback from employees</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Performance measurement on product safety/quality activities</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Indication of how activities will be undertaken and measured</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Intended timescales for completion of activities</label></div>
+  </div>
+</div>`
+        }
+    },
+
+    documentation: {
+        icon: 'fa-folder-open',
+        title: { fr: 'Revue Documentaire', en: 'Documentation Review' },
+        subtitle: { fr: 'F906 §3.2 - Documents & Enregistrements', en: 'F906 §3.2 - Documents & Records' },
+        content: {
+            fr: `
+<div class="card blue">
+  <div class="card-title"><i class="fas fa-info-circle"></i> Principe Clé - F906 §3.2</div>
+  <p>Les documents n'ont de valeur que s'ils sont utilisés de manière cohérente en pratique. L'auditeur compare les documents (procédures et enregistrements) avec les pratiques réelles en production et stockage.</p>
+  <p>Recommandation: consulter les documents dans la zone où ils sont utilisés pour faciliter l'accès aux enregistrements associés.</p>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('d-records')">Enregistrements</button>
+  <button class="sn-btn" onclick="showSub('d-nc')">NC Précédentes</button>
+  <button class="sn-btn" onclick="showSub('d-internal')">Audits Internes</button>
+  <button class="sn-btn" onclick="showSub('d-incidents')">Incidents</button>
+  <button class="sn-btn" onclick="showSub('d-labels')">Étiquettes</button>
+  <button class="sn-btn" onclick="showSub('d-risk')">Évaluations Risques</button>
+  <button class="sn-btn" onclick="showSub('d-vertical')">Audit Vertical</button>
+</div>
+
+<div id="sub-d-records">
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-file-alt"></i> Documents à Vérifier</div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures à jour et approuvées</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements complets, lisibles et signés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements sur toute l'année précédente (ou 3 mois minimum pour nouveau site)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Diagramme de flux HACCP correspond aux activités observées en production</label></div>
+    <div class="cl-row"><input type="checkbox"><label>CCP et limites critiques dans la documentation HACCP comparés aux enregistrements en production</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Politique de l'entreprise (clause 1.1.1): communication, compréhension du personnel</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures détecteur métaux comparées aux procédures et enregistrements réels en ligne</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Évaluations des risques documentées comparées aux contrôles et enregistrements réels</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Produits en attente selon documentation correspondent aux produits en zones de stockage désignées</label></div>
+  </div>
+</div>
+
+<div id="sub-d-nc" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> NC de l'Audit Précédent - F906 §3.2.3</div>
+    <p>Les NC identifiées lors de l'audit de certification précédent doivent avoir été entièrement et efficacement corrigées (clause 1.1.12).</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Pour Chaque NC Précédente</div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Actions correctives:</strong> mises en œuvre dans les 28 jours, preuves visibles en opération <span class="tip">F906 §3.2.3<span class="tip-text">Ex: la procédure mise à jour fournie comme preuve est bien utilisée.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Analyse cause racine:</strong> complétée par le site et envoyée à l'OC après l'audit</label></div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Actions préventives:</strong> plan soumis dans les 28 jours, mise en œuvre en temps voulu, efficace pour prévenir la récurrence</label></div>
+  </div>
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-times-circle"></i> NC Récurrente = NC!</div>
+    <p>Si les mêmes NC persistent (actions correctives ou préventives inefficaces), cela constitue une NC contre la <strong>clause 1.1.12</strong>.</p>
+  </div>
+</div>
+
+<div id="sub-d-internal" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-clipboard-check"></i> Programme d'Audits Internes - F906 §3.2.3.1</div>
+    <p>Section 3.4 du Standard. Trouver des NC lors d'un audit interne n'est PAS une NC contre le Standard. Mais ne pas mettre en œuvre les actions correctives en temps voulu l'est (clause 3.4.3).</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Exigences Audits Internes</div>
+    <div class="cl-row"><input type="checkbox"><label>Planning défini avec fréquence basée sur le risque, minimum 4 dates réparties sur l'année <span class="tip">F906 §3.2.3.1<span class="tip-text">Pas nécessairement trimestriel. Sites saisonniers: audits uniquement pendant la production.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Planning couvre toutes les activités: système qualité, HACCP, sécurité, fraude alimentaire, Standard</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Audits réalisés avec scopes définis, par auditeurs formés et compétents</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Rapports contenant informations sur conformités ET non-conformités</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions correctives et préventives avec délais, vérification de la réalisation</label></div>
+  </div>
+</div>
+
+<div id="sub-d-incidents" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-ambulance"></i> Gestion des Incidents et Rappels - F906 §3.2.4</div>
+    <p>À chaque audit, vérifier que le site dispose d'un plan d'incident avec le contenu approprié.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Si Incident/Rappel dans l'Année</div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures de gestion des incidents suivies de manière appropriée</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions préventives mises en œuvre en temps voulu et efficaces pour prévenir la récurrence</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-vial"></i> Si Pas d'Incident dans les 12 Mois</div>
+    <div class="cl-row"><input type="checkbox"><label>Revoir l'application des procédures lors du dernier test du système (clause 3.11.3)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Voir les résultats/revue du test et les améliorations identifiées</label></div>
+  </div>
+</div>
+
+<div id="sub-d-labels" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-tag"></i> Revue des Étiquettes - F906 §3.2.5</div>
+    <p>Sections 5.2 et 6.2 du Standard. L'auditeur ne valide pas l'étiquette mais vérifie que les processus du site fonctionnent efficacement.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Points à Vérifier</div>
+    <div class="cl-row"><input type="checkbox"><label>Processus assurant que l'étiquette reflète correctement la spécification client (section 5.2)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Comment le site vérifie les claims sur emballage (clauses 6.2.1 et 6.2.2): preuves, données de validation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Processus assurant la légalité des étiquettes: informations allergènes, instructions de cuisson, validation DLC</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Produits non étiquetés: communication séparée des informations de sécurité (clause 3.6.2)</label></div>
+  </div>
+</div>
+
+<div id="sub-d-risk" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-chart-bar"></i> Évaluations des Risques - F906 §3.2.6</div>
+    <p>Le Standard ne prescrit pas la méthode. L'auditeur vérifie que les évaluations sont complètes, à jour et que les conclusions sont appropriées.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Vérifications</div>
+    <div class="cl-row"><input type="checkbox"><label>Comprendre la méthodologie utilisée par le site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Comprendre les processus de collecte d'informations</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer que le site comprend et utilise correctement le processus</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer que les conclusions sont appropriées et proportionnées</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer la mise en œuvre correcte dans les parties pertinentes du site</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> Évaluations Vulnérabilité et Menaces - F906 §3.2.6.1</div>
+    <ul>
+      <li><strong>Évaluation de vulnérabilité:</strong> identifier et prévenir la fraude alimentaire dans la chaîne d'approvisionnement</li>
+      <li><strong>Évaluation des menaces:</strong> prévenir la contamination malveillante ou le vol</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-d-vertical" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-list-alt"></i> Checklist Audit Vertical - Annexe 1 F906</div>
+    <p>Documents typiques à référencer lors d'un audit vertical (liste non exhaustive):</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-truck"></i> Réception des Marchandises</div>
+    <div class="cl-row"><input type="checkbox"><label>Processus et enregistrements d'approbation fournisseurs</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Évaluation des risques MP</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Spécifications MP</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Processus et enregistrements de réception</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Procédure et codes de traçabilité</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Taille du lot</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures et enregistrements de libération QA</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certificats d'analyse/conformité</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-warehouse"></i> Stockage</div>
+    <div class="cl-row"><input type="checkbox"><label>Conditions et enregistrements de stockage (températures frigo/congélateur)</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-cog"></i> Contrôles de Processus</div>
+    <div class="cl-row"><input type="checkbox"><label>Recette</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements temps/température</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Contrôles pré-démarrage (hygiène, validation ligne)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements de contrôle de processus (pesées, etc.)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Validation et vérification du processus</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Enregistrements d'étalonnage (balances, thermomètres, fours, frigos)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Contrôles haute-hygiène/haute-sécurité</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-crosshairs"></i> CCP et Détection Métaux</div>
+    <div class="cl-row"><input type="checkbox"><label>Limites critiques et enregistrements de surveillance</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures et enregistrements détection métaux</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Validation du processus</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Autres contrôles corps étrangers non métalliques</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-tag"></i> Conditionnement et Produit Fini</div>
+    <div class="cl-row"><input type="checkbox"><label>Procédure de vérification des étiquettes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Validation et tests de DLC</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Spécification produit fini</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Procédures et enregistrements de contrôle qualité (contrôle poids)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Tests produit (procédures et enregistrements)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Vérification des informations sur emballage (claims)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Stockage produit fini (exigences et enregistrements de température)</label></div>
+  </div>
+</div>`,
+
+            en: `
+<div class="card blue">
+  <div class="card-title"><i class="fas fa-info-circle"></i> Key Principle - F906 §3.2</div>
+  <p>Documents only have value if used consistently in practice. Auditor compares documents (procedures and records) with actual practice in production and storage areas.</p>
+  <p>Recommendation: view documents in the area where they are used to allow easy access to associated records.</p>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('d-records')">Records</button>
+  <button class="sn-btn" onclick="showSub('d-nc')">Previous NCs</button>
+  <button class="sn-btn" onclick="showSub('d-internal')">Internal Audits</button>
+  <button class="sn-btn" onclick="showSub('d-incidents')">Incidents</button>
+  <button class="sn-btn" onclick="showSub('d-labels')">Labels</button>
+  <button class="sn-btn" onclick="showSub('d-risk')">Risk Assessments</button>
+  <button class="sn-btn" onclick="showSub('d-vertical')">Vertical Audit</button>
+</div>
+
+<div id="sub-d-records">
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-file-alt"></i> Documents to Verify</div>
+    <div class="cl-row"><input type="checkbox"><label>Procedures up to date and approved</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Records complete, legible and signed</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Records covering previous year (or 3 months minimum for new site)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>HACCP flow diagram matches activities observed in production</label></div>
+    <div class="cl-row"><input type="checkbox"><label>CCPs and critical limits in HACCP documentation compared with production records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Company policy (clause 1.1.1): communication, staff understanding</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Metal detector procedures compared with actual test procedure and records on line</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Documented risk assessments compared with actual controls and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Products on hold per documentation matched to product in designated storage areas</label></div>
+  </div>
+</div>
+
+<div id="sub-d-nc" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-exclamation-triangle"></i> Previous Audit NCs - F906 §3.2.3</div>
+    <p>NCs from previous certification audit must have been fully and effectively corrected (clause 1.1.12).</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> For Each Previous NC</div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Corrective actions:</strong> implemented within 28 days, evidence visible in operation <span class="tip">F906 §3.2.3<span class="tip-text">E.g. updated procedure provided as evidence is actually in use.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Root cause analysis:</strong> completed by site and sent to CB after audit</label></div>
+    <div class="cl-row"><input type="checkbox"><label><strong>Preventive actions:</strong> plan submitted within 28 days, implemented timely, effective in preventing recurrence</label></div>
+  </div>
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-times-circle"></i> Recurring NC = NC!</div>
+    <p>If same NCs persist (corrective or preventive actions ineffective), this is a NC against <strong>clause 1.1.12</strong>.</p>
+  </div>
+</div>
+
+<div id="sub-d-internal" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-clipboard-check"></i> Internal Audit Programme - F906 §3.2.3.1</div>
+    <p>Standard section 3.4. Finding NCs during internal audit is NOT a NC against the Standard. But failing to implement corrective actions timely is (clause 3.4.3).</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Internal Audit Requirements</div>
+    <div class="cl-row"><input type="checkbox"><label>Defined schedule with risk-based frequency, minimum 4 dates spread throughout year <span class="tip">F906 §3.2.3.1<span class="tip-text">Not necessarily quarterly. Seasonal sites: audits only when production occurs.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Schedule covers all activities: quality system, HACCP, security, food fraud, Standard</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Audits completed with defined scopes by trained and competent auditors</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Reports containing information on conformity AND non-conformity</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Corrective and preventive actions with timescales, completion verified</label></div>
+  </div>
+</div>
+
+<div id="sub-d-incidents" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-ambulance"></i> Incident Management and Recalls - F906 §3.2.4</div>
+    <p>At every audit, confirm site has an incident plan with appropriate content.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> If Incident/Recall During Year</div>
+    <div class="cl-row"><input type="checkbox"><label>Incident management procedures followed appropriately</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Preventive action implemented timely and effective in preventing recurrence</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-vial"></i> If No Incident in 12 Months</div>
+    <div class="cl-row"><input type="checkbox"><label>Review application of incident management procedures during last system test (clause 3.11.3)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>See output/review from test and any identified improvements</label></div>
+  </div>
+</div>
+
+<div id="sub-d-labels" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-tag"></i> Label Review - F906 §3.2.5</div>
+    <p>Standard sections 5.2 and 6.2. Auditor does not validate the label but verifies site processes are operating effectively.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Points to Verify</div>
+    <div class="cl-row"><input type="checkbox"><label>Processes ensuring label correctly reflects customer specification (section 5.2)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>How site verifies on-pack claims (clauses 6.2.1 and 6.2.2): evidence, validation data</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Processes ensuring label legality: allergen information, cooking instructions, shelf-life validation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Unlabelled products: separate communication of product safety information (clause 3.6.2)</label></div>
+  </div>
+</div>
+
+<div id="sub-d-risk" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-chart-bar"></i> Risk Assessments - F906 §3.2.6</div>
+    <p>Standard does not prescribe method. Auditor verifies assessments are complete, up to date and conclusions are appropriate.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-check"></i> Verifications</div>
+    <div class="cl-row"><input type="checkbox"><label>Understand methodology used by site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Understand site intelligence gathering processes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm site understands and uses process correctly</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm appropriate and proportionate conclusions reached</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm correct implementation in relevant parts of site</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-shield-alt"></i> Vulnerability and Threat Assessments - F906 §3.2.6.1</div>
+    <ul>
+      <li><strong>Vulnerability assessment:</strong> identify and prevent food fraud within supply chain</li>
+      <li><strong>Threat assessment:</strong> prevent malicious contamination or theft</li>
+    </ul>
+  </div>
+</div>
+
+<div id="sub-d-vertical" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-list-alt"></i> Vertical Audit Checklist - F906 Appendix 1</div>
+    <p>Typical documents to reference during vertical audit (not exhaustive):</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-truck"></i> Goods Receipt</div>
+    <div class="cl-row"><input type="checkbox"><label>Supplier approval process and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Raw material risk assessment</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Raw material specifications</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Goods receipt process and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Traceability procedure and codes</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Batch size</label></div>
+    <div class="cl-row"><input type="checkbox"><label>QA release procedures and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certificates of analysis/conformance</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-cog"></i> Process Controls</div>
+    <div class="cl-row"><input type="checkbox"><label>Recipe</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Time/temperature records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Pre-start checks (hygiene and line sign-off)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Process control records (e.g. weigh-up records)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Process validation and verification</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Calibration records (scales, thermometers, ovens, fridges)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>High-risk/high-care controls</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-crosshairs"></i> CCPs and Metal Detection</div>
+    <div class="cl-row"><input type="checkbox"><label>Critical limits and monitoring records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Metal detection procedures and records</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Process validation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Other foreign-body controls (non-metallic)</label></div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-tag"></i> Packing and Final Product</div>
+    <div class="cl-row"><input type="checkbox"><label>Label verification procedure</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Shelf-life validation and testing</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Final product specification</label></div>
+    <div class="cl-row"><input type="checkbox"><label>QA check procedures and records (weight checks)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Product testing (procedures and records)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Verification of on-pack information (claims)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Final product storage (temperature requirements and records)</label></div>
+  </div>
+</div>`
+        }
+    },
+
+    closing: {
+        icon: 'fa-flag-checkered',
+        title: { fr: 'Réunion de Clôture', en: 'Closing Meeting' },
+        subtitle: { fr: 'F906 §3.9 - Fin de l\'audit', en: 'F906 §3.9 - End of audit' },
+        content: {
+            fr: `
+<div class="card red">
+  <div class="card-title"><i class="fas fa-exclamation-triangle"></i> RAPPEL CRUCIAL - F906 §2.6</div>
+  <p>Les NC doivent être communiquées <strong>immédiatement</strong> au représentant du site au moment où elles sont identifiées, PAS seulement à la réunion de clôture!</p>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('cl-points')">Points à couvrir</button>
+  <button class="sn-btn" onclick="showSub('cl-nc')">NC & Grades</button>
+  <button class="sn-btn" onclick="showSub('cl-next')">Étapes suivantes</button>
+</div>
+
+<div id="sub-cl-points">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Objectif - F906 §3.9</div>
+    <p>La réunion de clôture doit être assistée par un membre de l'équipe de direction senior. Elle doit être suffisamment longue pour couvrir tous les points.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> Points Obligatoires - F906 §3.9</div>
+    <div class="cl-row"><input type="checkbox"><label>Remercier les parties concernées</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Reconfirmer le scope et résumer brièvement les activités réalisées</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Revoir les constatations positives et améliorations par rapport à l'audit précédent</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Répéter les informations sur les NC identifiées et discuter en détail suffisant <span class="tip">F906 §3.9<span class="tip-text">S'assurer que le site comprend la nature de la NC et les attentes pour les actions correctives, cause racine et actions préventives.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Indiquer les ressources disponibles (BRCGS Participate pour guidelines et documentation OC)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirmer les prochaines étapes: délais de réponse aux NC (28 jours sauf audit initial), rapport, décision de certification</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Expliquer que le rapport doit être uploadé sur le BRCGS Directory</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Informer sur le Programme de Conformité et options de feedback (appel OC, Tell BRCGS, enquête site)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Reconfirmer la confidentialité</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-ban"></i> Important</div>
+    <p>Les auditeurs <strong>NE PEUVENT PAS</strong> confirmer le résultat ou le grade de l'audit. Les NC sont vérifiées par un processus de revue technique de l'OC, et le grade dépend de la réalisation satisfaisante des actions correctives et de l'analyse cause racine.</p>
+  </div>
+</div>
+
+<div id="sub-cl-nc" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-exclamation-circle"></i> Catégorisation des NC</div>
+    <ul>
+      <li><strong>NC Critique:</strong> Danger immédiat pour la sécurité alimentaire</li>
+      <li><strong>NC Majeure:</strong> Non-conformité significative au Standard</li>
+      <li><strong>NC Mineure:</strong> Écart mineur isolé</li>
+    </ul>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-trophy"></i> Grades BRCGS (indicatif)</div>
+    <ul>
+      <li><strong>Grade AA:</strong> 0 NC Majeure, 0 NC Mineure</li>
+      <li><strong>Grade A:</strong> 0 NC Majeure, ≤ 10 NC Mineures</li>
+      <li><strong>Grade B:</strong> ≤ 5 NC Majeures, ≤ 20 NC Mineures</li>
+      <li><strong>Grade C:</strong> ≤ 10 NC Majeures, ≤ 30 NC Mineures</li>
+      <li><strong>Grade D:</strong> > 10 NC Majeures</li>
+      <li><strong>Failure:</strong> NC Critique ou non-réponse</li>
+    </ul>
+    <p><em>Note: Les grades exacts dépendent du Standard et de la version. Vérifier le protocole BRCGS actuel.</em></p>
+  </div>
+</div>
+
+<div id="sub-cl-next" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-step-forward"></i> Prochaines Étapes</div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-calendar"></i> Chronologie Post-Audit</div>
+    <div class="cl-row"><input type="checkbox"><label>Site soumet cause racine + actions correctives dans les <strong>28 jours</strong> (sauf audit initial)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>OC vérifie l'adéquation des réponses</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Rapport d'audit rédigé et uploadé sur BRCGS Directory</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Décision de certification par l'OC</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certificat émis si conformité satisfaisante</label></div>
+  </div>
+</div>`,
+
+            en: `
+<div class="card red">
+  <div class="card-title"><i class="fas fa-exclamation-triangle"></i> CRUCIAL REMINDER - F906 §2.6</div>
+  <p>NCs must be communicated <strong>immediately</strong> to the site representative when identified, NOT only at the closing meeting!</p>
+</div>
+
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('cl-points')">Points to Cover</button>
+  <button class="sn-btn" onclick="showSub('cl-nc')">NCs & Grades</button>
+  <button class="sn-btn" onclick="showSub('cl-next')">Next Steps</button>
+</div>
+
+<div id="sub-cl-points">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-info-circle"></i> Objective - F906 §3.9</div>
+    <p>Closing meeting must be attended by a member of the senior management team. Must be long enough to cover all points.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list-ol"></i> Mandatory Points - F906 §3.9</div>
+    <div class="cl-row"><input type="checkbox"><label>Thank the relevant parties</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Reconfirm scope and briefly summarise activities completed</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Review positive findings and improvements compared with previous audit</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Repeat information on NCs and discuss in sufficient detail <span class="tip">F906 §3.9<span class="tip-text">Ensure site understands nature of NC and expectations for corrective action, root cause analysis and preventive action.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Highlight additional resources (BRCGS Participate for guidelines and CB documentation)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Confirm next steps: NC response timings (28 days unless initial audit), report, certification decision</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Explain audit report should be uploaded to BRCGS Directory</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Inform about Compliance Programme and feedback options (CB appeal, Tell BRCGS, site survey)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Reconfirm confidentiality</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-ban"></i> Important</div>
+    <p>Auditors <strong>CANNOT</strong> confirm the audit result or grading. NCs are verified by CB technical review process, and grading depends on satisfactory completion of corrective action and root cause analysis.</p>
+  </div>
+</div>
+
+<div id="sub-cl-nc" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-exclamation-circle"></i> NC Categorisation</div>
+    <ul>
+      <li><strong>Critical NC:</strong> Immediate food safety hazard</li>
+      <li><strong>Major NC:</strong> Significant non-conformance to Standard</li>
+      <li><strong>Minor NC:</strong> Isolated minor deviation</li>
+    </ul>
+  </div>
+  <div class="example">
+    <div class="ex-title"><i class="fas fa-trophy"></i> BRCGS Grades (indicative)</div>
+    <ul>
+      <li><strong>Grade AA:</strong> 0 Major NC, 0 Minor NC</li>
+      <li><strong>Grade A:</strong> 0 Major NC, ≤ 10 Minor NCs</li>
+      <li><strong>Grade B:</strong> ≤ 5 Major NCs, ≤ 20 Minor NCs</li>
+      <li><strong>Grade C:</strong> ≤ 10 Major NCs, ≤ 30 Minor NCs</li>
+      <li><strong>Grade D:</strong> > 10 Major NCs</li>
+      <li><strong>Failure:</strong> Critical NC or non-response</li>
+    </ul>
+    <p><em>Note: Exact grades depend on Standard and version. Verify current BRCGS protocol.</em></p>
+  </div>
+</div>
+
+<div id="sub-cl-next" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-step-forward"></i> Next Steps</div>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-calendar"></i> Post-Audit Timeline</div>
+    <div class="cl-row"><input type="checkbox"><label>Site submits root cause + corrective actions within <strong>28 days</strong> (unless initial audit)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>CB verifies adequacy of responses</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Audit report written and uploaded to BRCGS Directory</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certification decision by CB</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certificate issued if satisfactory compliance</label></div>
+  </div>
+</div>`
+        }
+    },
+
+    report: {
+        icon: 'fa-file-alt',
+        title: { fr: 'Rapport & Suivi', en: 'Report & Follow-up' },
+        subtitle: { fr: 'F906 §2.5 - Après l\'audit', en: 'F906 §2.5 - After the audit' },
+        content: {
+            fr: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('r-report')">Rapport</button>
+  <button class="sn-btn" onclick="showSub('r-response')">Réponse Site</button>
+  <button class="sn-btn" onclick="showSub('r-verify')">Vérification</button>
+  <button class="sn-btn" onclick="showSub('r-remote')">Audit Distant</button>
+</div>
+
+<div id="sub-r-report">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-file-alt"></i> Notes d'Auditeur - F906 §2.5</div>
+    <p>Les notes doivent être <strong>appropriées, lisibles et complètes</strong> pour permettre la revue de l'audit et confirmer la décision de certification.</p>
+    <p>L'OC doit avoir un processus pour s'assurer que les notes sont collectées et archivées (papier ou électronique) de manière confidentielle et récupérable.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-pen"></i> Contenu du Rapport</div>
+    <div class="cl-row"><input type="checkbox"><label>Informations générales: site, scope, dates, heures début/fin <span class="tip">F906 §2.4<span class="tip-text">Toute variation par rapport au calculateur doit être expliquée.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Composition de l'équipe d'audit (rôles)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Résumé de l'audit et méthodologie utilisée</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Constatations positives et améliorations</label></div>
+    <div class="cl-row"><input type="checkbox"><label>NC détaillées avec preuves objectives</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Temps passé en production enregistré</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Recommandation de certification</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Rapport uploadé sur BRCGS Directory</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-camera"></i> Photos et Copies de Documents</div>
+    <p>Avec la permission du site, les photos peuvent ajouter de la valeur au rapport en enregistrant des preuves. L'équipement photo ne doit être apporté sur site qu'avec la permission expresse de l'entreprise.</p>
+  </div>
+</div>
+
+<div id="sub-r-response" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Délais de Réponse - F906 §3.2.3</div>
+    <ul>
+      <li><strong>NC Critique/Majeure:</strong> 28 jours pour soumettre cause racine + actions correctives + preuves</li>
+      <li><strong>NC Mineure:</strong> Plan d'action requis</li>
+      <li><strong>Audit initial:</strong> délais peuvent différer</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-reply"></i> Contenu de la Réponse du Site</div>
+    <div class="cl-row"><input type="checkbox"><label>Analyse cause racine complète et pertinente</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions correctives définies et mises en œuvre</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Preuves tangibles de mise en œuvre</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions préventives pour éviter la récurrence</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Date de mise en conformité</label></div>
+  </div>
+</div>
+
+<div id="sub-r-verify" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-check-double"></i> Vérification des Actions - F906 §3.2.3</div>
+    <p>Après réception de la réponse, l'OC vérifie l'adéquation des actions correctives.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-clipboard-check"></i> Critères de Vérification</div>
+    <div class="cl-row"><input type="checkbox"><label>Cause racine correctement identifiée</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions correctives pertinentes et efficaces</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Preuves tangibles fournies</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Délais respectés</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Actions préventives efficaces pour prévenir la récurrence</label></div>
+  </div>
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-times-circle"></i> Si NC Persiste</div>
+    <p>Si les actions correctives ou préventives n'ont pas efficacement corrigé la NC ou prévenu sa récurrence = NC contre la <strong>clause 1.1.12</strong>.</p>
+  </div>
+</div>
+
+<div id="sub-r-remote" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-laptop"></i> Audit à Distance (Blended) - F906 §2.7</div>
+    <p>Le Standard permet l'utilisation de techniques d'audit à distance via TIC dans le cadre de l'option d'audit mixte.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Exigences Audit Distant</div>
+    <div class="cl-row"><input type="checkbox"><label>Évaluation des risques pré-audit complétée pour s'assurer que les résultats peuvent être atteints</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Auditeur et site familiarisés avec les systèmes TIC (essai pré-audit recommandé)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>TIC permet: partage de documents sécurisé + vidéo/audio conférence</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Notes de la phase distante disponibles pour la phase sur site</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Considérer si les discussions avec le personnel sont plus efficaces à distance ou sur site</label></div>
+  </div>
+</div>`,
+
+            en: `
+<div class="sub-nav">
+  <button class="sn-btn active" onclick="showSub('r-report')">Report</button>
+  <button class="sn-btn" onclick="showSub('r-response')">Site Response</button>
+  <button class="sn-btn" onclick="showSub('r-verify')">Verification</button>
+  <button class="sn-btn" onclick="showSub('r-remote')">Remote Audit</button>
+</div>
+
+<div id="sub-r-report">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-file-alt"></i> Auditor's Notes - F906 §2.5</div>
+    <p>Notes must be <strong>appropriate, legible and comprehensive</strong> to allow audit review and confirm certification decision.</p>
+    <p>CB must have process to ensure notes are collated and filed (hard copy or electronic) confidentially and retrievably.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-pen"></i> Report Content</div>
+    <div class="cl-row"><input type="checkbox"><label>General information: site, scope, dates, start/finish times <span class="tip">F906 §2.4<span class="tip-text">Any variation from calculator must be explained.</span></span></label></div>
+    <div class="cl-row"><input type="checkbox"><label>Audit team composition (roles)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Audit summary and methodology used</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Positive findings and improvements</label></div>
+    <div class="cl-row"><input type="checkbox"><label>NCs detailed with objective evidence</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Time spent in production recorded</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Certification recommendation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Report uploaded to BRCGS Directory</label></div>
+  </div>
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-camera"></i> Photographs and Document Copies</div>
+    <p>With site permission, photographs can add value to audit report by recording evidence. Photographic equipment should only be taken on site with express company permission.</p>
+  </div>
+</div>
+
+<div id="sub-r-response" style="display:none">
+  <div class="card orange">
+    <div class="card-title"><i class="fas fa-clock"></i> Response Timelines - F906 §3.2.3</div>
+    <ul>
+      <li><strong>Critical/Major NC:</strong> 28 days to submit root cause + corrective actions + evidence</li>
+      <li><strong>Minor NC:</strong> Action plan required</li>
+      <li><strong>Initial audit:</strong> timelines may differ</li>
+    </ul>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-reply"></i> Site Response Content</div>
+    <div class="cl-row"><input type="checkbox"><label>Complete and relevant root cause analysis</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Corrective actions defined and implemented</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Tangible evidence of implementation</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Preventive actions to avoid recurrence</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Compliance date</label></div>
+  </div>
+</div>
+
+<div id="sub-r-verify" style="display:none">
+  <div class="card green">
+    <div class="card-title"><i class="fas fa-check-double"></i> Action Verification - F906 §3.2.3</div>
+    <p>After receiving response, CB verifies adequacy of corrective actions.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-clipboard-check"></i> Verification Criteria</div>
+    <div class="cl-row"><input type="checkbox"><label>Root cause correctly identified</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Corrective actions relevant and effective</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Tangible evidence provided</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Timelines met</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Preventive actions effective in preventing recurrence</label></div>
+  </div>
+  <div class="card red">
+    <div class="card-title"><i class="fas fa-times-circle"></i> If NC Persists</div>
+    <p>If corrective or preventive actions have not effectively corrected the NC or prevented recurrence = NC against <strong>clause 1.1.12</strong>.</p>
+  </div>
+</div>
+
+<div id="sub-r-remote" style="display:none">
+  <div class="card blue">
+    <div class="card-title"><i class="fas fa-laptop"></i> Remote Auditing (Blended) - F906 §2.7</div>
+    <p>Standard allows use of remote auditing techniques via ICT as part of blended audit option.</p>
+  </div>
+  <div class="checklist">
+    <div class="cl-title"><i class="fas fa-list"></i> Remote Audit Requirements</div>
+    <div class="cl-row"><input type="checkbox"><label>Pre-audit risk assessment completed to ensure outcomes achievable remotely</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Auditor and site familiar with ICT systems (pre-audit trial strongly recommended)</label></div>
+    <div class="cl-row"><input type="checkbox"><label>ICT enables: secure document sharing + video/audio conferencing</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Notes from remote phase available for on-site phase</label></div>
+    <div class="cl-row"><input type="checkbox"><label>Consider whether staff discussions more effective remotely or on-site</label></div>
+  </div>
+</div>`
+        }
+    }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentStep = 'preparation';
+let currentLang = 'fr';
+let ncList = [];
+const stepOrder = ['preparation', 'opening', 'production', 'documentation', 'closing', 'report'];
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+function renderTimeline() {
+    const tl = document.getElementById('timeline');
+    tl.innerHTML = stepOrder.map((s, i) => {
+        const idx = stepOrder.indexOf(currentStep);
+        let cls = '';
+        if (s === currentStep) cls = 'active';
+        else if (i < idx) cls = 'done';
+        return `<div class="tl-step ${cls}" onclick="goTo('${s}')">
+            <div class="tl-icon"><i class="fas ${DATA[s].icon}"></i></div>
+            <div class="tl-label">${DATA[s].title[currentLang]}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderContent() {
+    const step = DATA[currentStep];
+    const idx = stepOrder.indexOf(currentStep);
+    const prevBtn = idx > 0 ? `<button class="nb prev" onclick="prev()"><i class="fas fa-arrow-left"></i> ${currentLang==='fr'?'Précédent':'Previous'}</button>` : `<button class="nb prev" disabled><i class="fas fa-arrow-left"></i> ${currentLang==='fr'?'Précédent':'Previous'}</button>`;
+    const nextBtn = idx < stepOrder.length-1 ? `<button class="nb next" onclick="next()">${currentLang==='fr'?'Suivant':'Next'} <i class="fas fa-arrow-right"></i></button>` : `<button class="nb next" disabled>${currentLang==='fr'?'Suivant':'Next'} <i class="fas fa-arrow-right"></i></button>`;
+
+    document.getElementById('content').innerHTML = `
+        <div class="step-hdr">
+            <div class="step-hdr-icon"><i class="fas ${step.icon}"></i></div>
+            <div>
+                <h2>${step.title[currentLang]}</h2>
+                <small>${step.subtitle[currentLang]}</small>
+            </div>
+        </div>
+        <div class="nc-bar" id="ncBar"></div>
+        ${step.content[currentLang]}
+        <div class="nav-btns">${prevBtn}${nextBtn}</div>
+    `;
+
+    updateNCBar();
+    attachCheckboxes();
+    updateBottomNav();
+}
+
+function updateNCBar() {
+    const bar = document.getElementById('ncBar');
+    if (!bar || ncList.length === 0) { if(bar) bar.innerHTML = ''; return; }
+    bar.innerHTML = ncList.map(n => {
+        let cls = 'minor', ic = 'fa-exclamation-circle';
+        if (n.toLowerCase().includes('critique') || n.toLowerCase().includes('critical')) { cls = 'critical'; ic = 'fa-times-circle'; }
+        else if (n.toLowerCase().includes('majeure') || n.toLowerCase().includes('major')) { cls = 'major'; ic = 'fa-exclamation-triangle'; }
+        return `<span class="nc-badge ${cls}"><i class="fas ${ic}"></i> ${n}</span>`;
+    }).join('');
+}
+
+function updateBottomNav() {
+    document.querySelectorAll('.bn-item').forEach(el => {
+        const onclick = el.getAttribute('onclick') || '';
+        el.classList.toggle('active', onclick.includes(currentStep));
+    });
+}
+
+function goTo(step) {
+    currentStep = step;
+    renderTimeline();
+    renderContent();
+    document.getElementById('content').scrollTop = 0;
+    window.scrollTo(0, 0);
+}
+
+function prev() {
+    const idx = stepOrder.indexOf(currentStep);
+    if (idx > 0) goTo(stepOrder[idx - 1]);
+}
+
+function next() {
+    const idx = stepOrder.indexOf(currentStep);
+    if (idx < stepOrder.length - 1) goTo(stepOrder[idx + 1]);
+}
+
+function showSub(id) {
+    document.querySelectorAll('[id^="sub-"]').forEach(el => el.style.display = 'none');
+    const el = document.getElementById('sub-' + id);
+    if (el) el.style.display = 'block';
+    document.querySelectorAll('.sn-btn').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.querySelector(`.sn-btn[onclick*="${id}"]`);
+    if (activeBtn) activeBtn.classList.add('active');
+}
+
+function toggleLang() {
+    currentLang = currentLang === 'fr' ? 'en' : 'fr';
+    document.getElementById('langLabel').textContent = currentLang === 'fr' ? 'EN' : 'FR';
+    renderTimeline();
+    renderContent();
+}
+
+function addNC() {
+    const types = { fr: 'Critique / Majeure / Mineure', en: 'Critical / Major / Minor' };
+    const t = prompt(types[currentLang] + '?');
+    if (t && t.trim()) { ncList.push(t.trim()); updateNCBar(); }
+}
+
+function attachCheckboxes() {
+    document.querySelectorAll('.cl-row input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', function() {
+            this.closest('.cl-row').classList.toggle('done', this.checked);
+        });
+    });
+}
+
+function doSearch() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    if (q.length < 2) { renderContent(); return; }
+
+    const results = [];
+    stepOrder.forEach(step => {
+        const content = DATA[step].content[currentLang].toLowerCase();
+        const title = DATA[step].title[currentLang].toLowerCase();
+        if (content.includes(q) || title.includes(q)) {
+            results.push({ step, title: DATA[step].title[currentLang], icon: DATA[step].icon });
+        }
+    });
+
+    if (results.length > 0) {
+        document.getElementById('content').innerHTML = `
+            <div class="step-hdr">
+                <div class="step-hdr-icon"><i class="fas fa-search"></i></div>
+                <div><h2>${currentLang==='fr'?'Résultats de recherche':'Search Results'}</h2><small>"${q}"</small></div>
+            </div>
+            ${results.map(r => `
+                <div class="sr" onclick="goTo('${r.step}'); document.getElementById('searchInput').value='';">
+                    <h4><i class="fas ${r.icon}"></i> ${r.title}</h4>
+                    <p>${currentLang==='fr'?'Cliquer pour aller à cette section':'Click to go to this section'}</p>
+                </div>
+            `).join('')}
+        `;
+    } else {
+        document.getElementById('content').innerHTML = `
+            <div class="step-hdr">
+                <div class="step-hdr-icon"><i class="fas fa-search"></i></div>
+                <div><h2>${currentLang==='fr'?'Aucun résultat':'No results'}</h2><small>"${q}"</small></div>
+            </div>
+            <div class="card orange"><div class="card-title">${currentLang==='fr'?'Essayez:':'Try:'}</div>
+            <p>NC, CCP, HACCP, traçabilité, scope, changeover, mass balance, culture, labels, équipements</p></div>
+        `;
+    }
+}
+
+// INIT
+renderTimeline();
+renderContent();
+</script>
+</body>
+</html>
